@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { fmtCompact, shortAddr } from '@/lib/format';
-import { SITE } from '@/lib/site';
+import { fmtCompact } from '@/lib/format';
+import { useWallet } from '@/lib/wallet-context';
+import { WalletButton } from '@/components/WalletModal';
 import { DepthIcon, FlareIcon, ScatterIcon } from '@/components/PrismLogo';
 import { TokenArt } from '@/components/TokenArt';
 
@@ -27,12 +28,6 @@ const CATEGORIES = ['Meme', 'AI', 'DeFi', 'Utility', 'Community'];
 const BUY_PRESETS = [0, 0.5, 1, 2, 5];
 const SLIPPAGE_PRESETS = [1, 3, 5, 10];
 
-interface WalletWindow extends Window {
-  phantom?: { solana?: { connect: () => Promise<{ publicKey: { toString: () => string } }> } };
-  solflare?: { connect: () => Promise<void>; publicKey?: { toString: () => string } };
-  backpack?: { connect: () => Promise<{ publicKey: { toString: () => string } }> };
-}
-
 export default function LaunchPage() {
 
   const [name, setName] = useState('');
@@ -50,8 +45,9 @@ export default function LaunchPage() {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [bannerUrl, setBannerUrl] = useState<string | null>(null);
 
-  const [walletName, setWalletName] = useState<string | null>(null);
-  const [walletAddr, setWalletAddr] = useState<string | null>(null);
+  const wallet = useWallet();
+  const walletAddr = wallet.status === 'connected' ? wallet.address : null;
+  const [mockDone, setMockDone] = useState(false);
   const [step, setStep] = useState<LaunchStep>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -74,7 +70,7 @@ export default function LaunchPage() {
 
   const busy = step !== 'idle' && step !== 'done';
   const tickerValid = /^[A-Za-z0-9$]{1,10}$/.test(symbol.trim());
-  const canLaunch = SITE.launchesOpen && !busy && !!walletAddr && name.trim().length > 0 && tickerValid;
+  const canLaunch = !busy && !!walletAddr && name.trim().length > 0 && tickerValid;
 
   const handleFile = (file: File | undefined, target: 'icon' | 'banner') => {
     setError(null);
@@ -92,43 +88,28 @@ export default function LaunchPage() {
     else setBannerUrl(url);
   };
 
-  const connectProvider = async (provider: 'Phantom' | 'Solflare' | 'Backpack') => {
-    setError(null);
-    const win = window as WalletWindow;
-    try {
-      if (provider === 'Phantom' && win.phantom?.solana) {
-        const res = await win.phantom.solana.connect();
-        setWalletName('Phantom');
-        setWalletAddr(res.publicKey.toString());
-        return;
-      }
-      if (provider === 'Solflare' && win.solflare) {
-        await win.solflare.connect();
-        if (win.solflare.publicKey) {
-          setWalletName('Solflare');
-          setWalletAddr(win.solflare.publicKey.toString());
-          return;
-        }
-      }
-      if (provider === 'Backpack' && win.backpack) {
-        const res = await win.backpack.connect();
-        setWalletName('Backpack');
-        setWalletAddr(res.publicKey.toString());
-        return;
-      }
-      setError(`${provider} isn't installed in this browser.`);
-    } catch {
-      setError('Wallet connection was cancelled.');
-    }
-  };
-
+  // Mockup: plays the launch steps without sending anything.
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Real launches need the PRISM launch back end. Until SITE.launchesOpen is
-    // switched on, the form is a preview and the button stays disabled.
+    if (!walletAddr) {
+      wallet.openModal();
+      return;
+    }
     if (!canLaunch) return;
+    setError(null);
+    setMockDone(false);
+    setStep('upload');
+    await new Promise((r) => setTimeout(r, 900));
+    setStep('sign');
+    await new Promise((r) => setTimeout(r, 1300));
+    setStep('send');
+    await new Promise((r) => setTimeout(r, 1000));
+    setStep('done');
+    setMockDone(true);
+    await new Promise((r) => setTimeout(r, 1200));
     setStep('idle');
   };
+
 
 
   const cleanTicker = symbol.trim().toUpperCase().replace(/^\$/, '') || 'TICKER';
@@ -409,25 +390,12 @@ export default function LaunchPage() {
               <span className="field-label">Your wallet *</span>
               {walletAddr ? (
                 <span className="meta-label num" style={{ color: 'var(--ok)' }}>
-                  Connected
+                  Connected · {wallet.balanceSol.toFixed(2)} SOL
                 </span>
               ) : null}
             </div>
             <div className="wallet-bar">
-              {(['Phantom', 'Solflare', 'Backpack'] as const).map((p) => {
-                const isConn = walletName === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    className={`wallet-chip${isConn ? ' connected' : ''}`}
-                    onClick={() => connectProvider(p)}
-                    disabled={busy}
-                  >
-                    {isConn && walletAddr ? `✓ ${walletName} (${shortAddr(walletAddr, 4, 4)})` : p}
-                  </button>
-                );
-              })}
+              <WalletButton />
             </div>
           </div>
 
@@ -438,25 +406,31 @@ export default function LaunchPage() {
             the PRISM engine.
           </div>
 
-          <button type="submit" className="btn btn-primary" disabled={!canLaunch}>
-            {SITE.launchesOpen ? STEP_COPY[step] : 'Launches open soon'}
+          <button
+            type={walletAddr ? 'submit' : 'button'}
+            onClick={walletAddr ? undefined : wallet.openModal}
+            className="btn btn-primary launch-btn"
+            disabled={busy || (!!walletAddr && !canLaunch)}
+          >
+            {!walletAddr
+              ? 'Connect wallet to launch'
+              : step === 'sign'
+                ? `Step 2 of 3 · Approve in ${wallet.wallet?.name ?? 'your wallet'}…`
+                : step !== 'idle'
+                  ? STEP_COPY[step]
+                  : 'Launch on pump.fun'}
           </button>
-          {!SITE.launchesOpen ? (
-            <p className="muted launch-soon-note">
-              Launching on PRISM opens soon. Get your name, ticker and art ready now so you can be
-              the first coin on the launchpad
-              {SITE.xUrl ? (
-                <>
-                  {' '}
-                  (
-                  <a href={SITE.xUrl} target="_blank" rel="noreferrer" className="text-link">
-                    follow on X
-                  </a>{' '}
-                  for the go-live)
-                </>
-              ) : null}
-              .
-            </p>
+          {walletAddr && !canLaunch && !busy ? (
+            <p className="muted launch-soon-note">Add a token name and ticker to launch.</p>
+          ) : null}
+          {mockDone ? (
+            <div className="mock-done">
+              <strong>✓ ${cleanTicker} launch flow complete</strong>
+              <span className="muted">
+                Mockup only: no transaction was signed or sent. In the real version the coin would now be
+                live on pump.fun with its fees locked to the PRISM engine.
+              </span>
+            </div>
           ) : null}
         </form>
 

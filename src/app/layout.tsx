@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import { Space_Grotesk, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { EngineProvider } from '@/lib/engine-context';
+import { WalletProvider } from '@/lib/wallet-context';
+import { WalletModal } from '@/components/WalletModal';
 import { AppShell } from '@/components/AppShell';
 
 const spaceGrotesk = Space_Grotesk({
@@ -35,9 +37,12 @@ export default function RootLayout({
     <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
       <body>
         <EngineProvider>
-          <Suspense fallback={null}>
-            <AppShell>{children}</AppShell>
-          </Suspense>
+          <WalletProvider>
+            <Suspense fallback={null}>
+              <AppShell>{children}</AppShell>
+            </Suspense>
+            <WalletModal />
+          </WalletProvider>
         </EngineProvider>
       </body>
     </html>

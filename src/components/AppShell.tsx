@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { DepthIcon, FlareIcon, PrismLockup, ScatterIcon } from './PrismLogo';
 import { CopyCA } from './CopyCA';
+import { WalletButton } from './WalletModal';
 import { useEngine } from '@/lib/engine-context';
 import { IS_LIVE, SITE } from '@/lib/site';
 
@@ -144,6 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="side-foot">
+          <WalletButton full />
           {IS_LIVE ? (
             <>
               <CopyCA ca={snapshot.mint} compact />
