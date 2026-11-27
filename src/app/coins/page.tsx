@@ -52,14 +52,41 @@ export default function CoinsPage() {
             <p className="lede" style={{ marginTop: 8 }}>
               Every coin here runs the PRISM engine: its own trading fees burn its supply, find it
               new holders and lock its liquidity. Each coin&apos;s money is kept separate.
+              {coins.length === 0 ? ' The list is empty for now, so the first spot is open.' : ''}
             </p>
           </div>
           <Link href="/launch" className="btn btn-primary">
-            Launch a coin
+            {coins.length === 0 ? 'Be the first to launch' : 'Launch a coin'}
           </Link>
         </div>
       </section>
 
+      {coins.length === 0 ? (
+        <section className="first-slot">
+          <div className="first-slot-art" aria-hidden="true">
+            <TokenArt seed="FIRST" accent="#5CE1FF" size={96} />
+          </div>
+          <div className="first-slot-copy">
+            <span className="prelaunch-badge">
+              <span className="live-dot" /> Spot #1 is open
+            </span>
+            <h2 className="display-s">Your coin could be the first one here.</h2>
+            <p className="lede">
+              No coins have launched on PRISM yet. The first one gets the top of this page, the
+              first burn, the first drops and every eye on the launchpad.
+            </p>
+            <div className="hero-actions">
+              <Link href="/launch" className="btn btn-primary">
+                Be the first to launch
+              </Link>
+              <Link href="/how" className="btn btn-subtle">
+                How it works
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : (
+      <>
       <div className="toolbar">
         <div className="filter-pills" role="group" aria-label="Filter coins by status">
           {(
@@ -186,6 +213,8 @@ export default function CoinsPage() {
             </span>
           </Link>
         </section>
+      )}
+      </>
       )}
     </>
   );

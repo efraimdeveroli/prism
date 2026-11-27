@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { DepthIcon, FlareIcon, PrismLockup, ScatterIcon } from './PrismLogo';
 import { CopyCA } from './CopyCA';
 import { useEngine } from '@/lib/engine-context';
-import { SITE } from '@/lib/site';
+import { IS_LIVE, SITE } from '@/lib/site';
 
 function NavIcon({ type }: { type: 'home' | 'launch' | 'coins' | 'transparency' | 'how' }) {
   if (type === 'home') {
@@ -144,15 +144,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="side-foot">
-          <CopyCA ca={snapshot.mint} compact />
-          <a
-            href={`https://pump.fun/coin/${snapshot.mint}`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-primary btn-full"
-          >
-            Buy $PRISM ↗
-          </a>
+          {IS_LIVE ? (
+            <>
+              <CopyCA ca={snapshot.mint} compact />
+              <a
+                href={`https://pump.fun/coin/${snapshot.mint}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-primary btn-full"
+              >
+                Buy $PRISM ↗
+              </a>
+            </>
+          ) : (
+            <>
+              <span className="side-soon">
+                <span className="live-dot" /> Launching soon
+              </span>
+              <Link href="/launch" className="btn btn-primary btn-full" onClick={() => setOpen(false)}>
+                Be the first to launch
+              </Link>
+            </>
+          )}
         </div>
       </aside>
 
@@ -163,15 +176,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="footer-left">
             <span className="num">PRISM Protocol</span>
             <span className="footer-sep">·</span>
-            <span>Solana Mainnet</span>
+            <span>{IS_LIVE ? 'Solana Mainnet' : 'Launching soon on Solana'}</span>
           </div>
           <nav className="footer-links" aria-label="Footer">
             <Link href="/transparency">Transparency</Link>
             <Link href="/how">How it works</Link>
             <Link href="/launch">Launch</Link>
-            <a href={`https://solscan.io/token/${snapshot.mint}`} target="_blank" rel="noreferrer">
-              Solscan ↗
-            </a>
+            {IS_LIVE ? (
+              <a href={`https://solscan.io/token/${snapshot.mint}`} target="_blank" rel="noreferrer">
+                Solscan ↗
+              </a>
+            ) : null}
             {SITE.xUrl ? (
               <a href={SITE.xUrl} target="_blank" rel="noreferrer">
                 X ↗

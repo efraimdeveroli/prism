@@ -690,7 +690,7 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
       ctx.font = '500 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'right';
       ctx.fillStyle = 'rgba(255, 138, 99, 0.55)';
-      ctx.fillText('SPL BURN HORIZON', width - 16, horizonY - 6);
+      ctx.fillText('BURN LINE', width - 16, horizonY - 6);
     };
 
     const drawScatterMode = (t: number) => {
@@ -950,7 +950,7 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
       }
 
       // Current water level marker
-      const levelText = `${graduationPct.toFixed(1)}% TO GRADUATION`;
+      const levelText = graduationPct > 0 ? `${graduationPct.toFixed(1)}% TO GRADUATION` : 'FILLS UP FROM THE FIRST TRADE';
       ctx.font = '700 11.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       const lw = ctx.measureText(levelText).width;

@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useEngine } from '@/lib/engine-context';
-import { fmtCompact, fmtUsd, shortAddr } from '@/lib/format';
+import { fmtCompact, shortAddr } from '@/lib/format';
+import { SITE } from '@/lib/site';
 import { DepthIcon, FlareIcon, ScatterIcon } from '@/components/PrismLogo';
 import { TokenArt } from '@/components/TokenArt';
 
@@ -35,8 +34,6 @@ interface WalletWindow extends Window {
 }
 
 export default function LaunchPage() {
-  const router = useRouter();
-  const { snapshot, launchCoin } = useEngine();
 
   const [name, setName] = useState('');
   const [symbol, setSymbol] = useState('');
@@ -55,7 +52,6 @@ export default function LaunchPage() {
 
   const [walletName, setWalletName] = useState<string | null>(null);
   const [walletAddr, setWalletAddr] = useState<string | null>(null);
-  const [walletBalSol, setWalletBalSol] = useState<number>(0);
   const [step, setStep] = useState<LaunchStep>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -71,7 +67,6 @@ export default function LaunchPage() {
   const pumpRent = 0.02;
   const priorityFee = PRIORITY_SOL[priority].sol;
   const totalSol = firstBuyNum + engineSeed + pumpRent + priorityFee;
-  const totalUsd = totalSol * snapshot.solPriceUsd;
 
   // Approximate pump.fun bonding curve initial buy estimate (~30 SOL virtual reserve)
   const estTokens = firstBuyNum > 0 ? Math.round((firstBuyNum / (30 + firstBuyNum)) * 1_000_000_000) : 0;
@@ -79,7 +74,7 @@ export default function LaunchPage() {
 
   const busy = step !== 'idle' && step !== 'done';
   const tickerValid = /^[A-Za-z0-9$]{1,10}$/.test(symbol.trim());
-  const canLaunch = !busy && !!walletAddr && name.trim().length > 0 && tickerValid;
+  const canLaunch = SITE.launchesOpen && !busy && !!walletAddr && name.trim().length > 0 && tickerValid;
 
   const handleFile = (file: File | undefined, target: 'icon' | 'banner') => {
     setError(null);
@@ -97,21 +92,14 @@ export default function LaunchPage() {
     else setBannerUrl(url);
   };
 
-  const connectProvider = async (provider: 'Phantom' | 'Solflare' | 'Backpack' | 'Demo') => {
+  const connectProvider = async (provider: 'Phantom' | 'Solflare' | 'Backpack') => {
     setError(null);
-    if (provider === 'Demo') {
-      setWalletName('Demo Wallet');
-      setWalletAddr('7xKp9vR3mW2nQ8cT4bY6hF1jD9sA3uV2kM8pX4wN7zE2');
-      setWalletBalSol(12.48);
-      return;
-    }
     const win = window as WalletWindow;
     try {
       if (provider === 'Phantom' && win.phantom?.solana) {
         const res = await win.phantom.solana.connect();
         setWalletName('Phantom');
         setWalletAddr(res.publicKey.toString());
-        setWalletBalSol(4.2);
         return;
       }
       if (provider === 'Solflare' && win.solflare) {
@@ -119,7 +107,6 @@ export default function LaunchPage() {
         if (win.solflare.publicKey) {
           setWalletName('Solflare');
           setWalletAddr(win.solflare.publicKey.toString());
-          setWalletBalSol(4.2);
           return;
         }
       }
@@ -127,10 +114,9 @@ export default function LaunchPage() {
         const res = await win.backpack.connect();
         setWalletName('Backpack');
         setWalletAddr(res.publicKey.toString());
-        setWalletBalSol(4.2);
         return;
       }
-      setError(`${provider} extension not detected. Use "Demo Wallet" to test the full launchpad flow.`);
+      setError(`${provider} isn't installed in this browser.`);
     } catch {
       setError('Wallet connection was cancelled.');
     }
@@ -138,46 +124,24 @@ export default function LaunchPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Real launches need the PRISM launch back end. Until SITE.launchesOpen is
+    // switched on, the form is a preview and the button stays disabled.
     if (!canLaunch) return;
-    setError(null);
-
-    try {
-      setStep('upload');
-      await new Promise((r) => setTimeout(r, 650));
-      setStep('sign');
-      await new Promise((r) => setTimeout(r, 750));
-      setStep('send');
-      await new Promise((r) => setTimeout(r, 650));
-
-      const created = launchCoin({
-        name: name.trim(),
-        symbol: symbol.trim(),
-        description: description.trim() || `${category} token running PRISM's autonomous three-way refraction engine.`,
-        imageUrl,
-        twitter: twitter.trim(),
-        telegram: telegram.trim(),
-        website: website.trim(),
-        firstBuySol: firstBuyNum,
-      });
-
-      setStep('done');
-      router.push(`/coin/${created.mint}`);
-    } catch {
-      setStep('idle');
-      setError('Launch failed. Nothing was charged.');
-    }
+    setStep('idle');
   };
+
 
   const cleanTicker = symbol.trim().toUpperCase().replace(/^\$/, '') || 'TICKER';
 
   return (
     <>
       <section className="chamber-head">
-        <h1 className="display-s">Launch a self-fueling coin</h1>
+        <h1 className="display-s">Be the first to launch</h1>
         <p className="lede">
-          Your coin&apos;s own trading burns its supply, finds it new holders and locks its
-          liquidity. You don&apos;t lift a finger. It launches on pump.fun like any other coin, with
-          every fee split a third each, automatically and for good.
+          No coins are on PRISM yet, so the first one gets every eye on the launchpad. Its own
+          trading burns its supply, finds it new holders and locks its liquidity, and you
+          don&apos;t lift a finger. It launches on pump.fun
+          like any other coin, with every fee split a third each, automatically and for good.
         </p>
       </section>
 
@@ -445,13 +409,13 @@ export default function LaunchPage() {
               <span className="field-label">Your wallet *</span>
               {walletAddr ? (
                 <span className="meta-label num" style={{ color: 'var(--ok)' }}>
-                  Balance: {walletBalSol.toFixed(2)} SOL
+                  Connected
                 </span>
               ) : null}
             </div>
             <div className="wallet-bar">
-              {(['Phantom', 'Solflare', 'Backpack', 'Demo'] as const).map((p) => {
-                const isConn = walletName === (p === 'Demo' ? 'Demo Wallet' : p);
+              {(['Phantom', 'Solflare', 'Backpack'] as const).map((p) => {
+                const isConn = walletName === p;
                 return (
                   <button
                     key={p}
@@ -460,11 +424,7 @@ export default function LaunchPage() {
                     onClick={() => connectProvider(p)}
                     disabled={busy}
                   >
-                    {isConn && walletAddr
-                      ? `✓ ${walletName} (${shortAddr(walletAddr, 4, 4)})`
-                      : p === 'Demo'
-                        ? 'Connect Demo Wallet'
-                        : p}
+                    {isConn && walletAddr ? `✓ ${walletName} (${shortAddr(walletAddr, 4, 4)})` : p}
                   </button>
                 );
               })}
@@ -479,8 +439,25 @@ export default function LaunchPage() {
           </div>
 
           <button type="submit" className="btn btn-primary" disabled={!canLaunch}>
-            {STEP_COPY[step]}
+            {SITE.launchesOpen ? STEP_COPY[step] : 'Launches open soon'}
           </button>
+          {!SITE.launchesOpen ? (
+            <p className="muted launch-soon-note">
+              Launching on PRISM opens soon. Get your name, ticker and art ready now so you can be
+              the first coin on the launchpad
+              {SITE.xUrl ? (
+                <>
+                  {' '}
+                  (
+                  <a href={SITE.xUrl} target="_blank" rel="noreferrer" className="text-link">
+                    follow on X
+                  </a>{' '}
+                  for the go-live)
+                </>
+              ) : null}
+              .
+            </p>
+          ) : null}
         </form>
 
         {/* Sticky Live Preview + Cost Summary */}
@@ -562,7 +539,7 @@ export default function LaunchPage() {
               <div className="cost-row" style={{ paddingTop: 8, borderTop: '1px solid var(--line)' }}>
                 <span>Estimated total</span>
                 <strong className="num">
-                  {totalSol.toFixed(3)} SOL ({fmtUsd(totalUsd)})
+                  ~{totalSol.toFixed(3)} SOL
                 </strong>
               </div>
             </div>

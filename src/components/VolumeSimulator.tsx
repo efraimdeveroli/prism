@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { fmtCompact, fmtSol, fmtUsd } from '@/lib/format';
-import { useEngine } from '@/lib/engine-context';
+
+const ASSUMED_SOL_USD = 185;
 
 const PRESETS = [
   { label: '$250K', vol: 250_000 },
@@ -12,26 +13,23 @@ const PRESETS = [
 ];
 
 export function VolumeSimulator() {
-  const { snapshot } = useEngine();
   const [volumeUsd, setVolumeUsd] = useState(2_500_000);
 
-  // Typical ~1% creator fee rate on pump.fun, minus ~5% for Solana fees, rent and the safety buffer (matches the Transparency ledger)
+  // Estimates only: assumes pump.fun's ~1% creator fee, ~5% set aside for Solana fees,
+  // rent and the safety buffer, SOL at ASSUMED_SOL_USD, and ~0.02 SOL per Scatter drop.
   const grossFeeUsd = volumeUsd * 0.01;
-  const netFeeSol = (grossFeeUsd * 0.95) / snapshot.solPriceUsd;
+  const netFeeSol = (grossFeeUsd * 0.95) / ASSUMED_SOL_USD;
   const perChannelSol = netFeeSol / 3;
-
-  const flareTokensDaily = Math.round((perChannelSol * snapshot.solPriceUsd) / snapshot.market.priceUsd);
-  const flarePctSupply = ((flareTokensDaily / 1_000_000_000) * 100).toFixed(2);
-  const scatterWalletsDaily = Math.max(12, Math.round(perChannelSol * 46));
-  const depthLpUsdDaily = perChannelSol * snapshot.solPriceUsd;
+  const scatterWalletsDaily = Math.max(1, Math.round(perChannelSol / 0.02));
+  const depthLpUsdDaily = perChannelSol * ASSUMED_SOL_USD;
 
   return (
     <section className="panel sim-panel">
       <div className="sim-head">
         <div>
-          <h2 className="h2">What a day of trading does</h2>
+          <h2 className="h2">What a day of trading would do</h2>
           <p className="muted">
-            Drag the slider to a daily volume and see how much $PRISM gets burned, how many new
+            Pick a daily volume for a PRISM coin and see roughly how much gets burned, how many new
             holders it finds and how much liquidity gets locked in 24 hours.
           </p>
         </div>
@@ -73,20 +71,24 @@ export function VolumeSimulator() {
       <div className="sim-grid">
         <div className="sim-cell cell-flare">
           <span className="sim-cell-k">Flare · burned</span>
-          <strong className="sim-cell-v num">{fmtCompact(flareTokensDaily)} $PRISM</strong>
-          <span className="sim-cell-sub num">~{flarePctSupply}% of supply burned / day</span>
+          <strong className="sim-cell-v num">~{fmtSol(perChannelSol, 1)} SOL</strong>
+          <span className="sim-cell-sub num">of the coin bought and burned / day</span>
         </div>
         <div className="sim-cell cell-scatter">
           <span className="sim-cell-k">Scatter · new holders</span>
-          <strong className="sim-cell-v num">+{fmtCompact(scatterWalletsDaily)} holders</strong>
-          <span className="sim-cell-sub num">{fmtSol(perChannelSol, 1)} SOL of $PRISM given away / day</span>
+          <strong className="sim-cell-v num">~{fmtCompact(scatterWalletsDaily)} holders</strong>
+          <span className="sim-cell-sub num">{fmtSol(perChannelSol, 1)} SOL of free drops / day</span>
         </div>
         <div className="sim-cell cell-depth">
           <span className="sim-cell-k">Depth · locked</span>
-          <strong className="sim-cell-v num">+{fmtSol(perChannelSol, 1)} SOL</strong>
+          <strong className="sim-cell-v num">~{fmtSol(perChannelSol, 1)} SOL</strong>
           <span className="sim-cell-sub num">{fmtUsd(depthLpUsdDaily)} of locked liquidity / day</span>
         </div>
       </div>
+      <p className="meta-label sim-footnote">
+        Estimates only, not live data. Assumes a 1% creator fee, ~5% for Solana costs, SOL at $
+        {ASSUMED_SOL_USD} and ~0.02 SOL per drop.
+      </p>
     </section>
   );
 }
