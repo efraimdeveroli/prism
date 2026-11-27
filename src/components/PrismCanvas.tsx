@@ -10,6 +10,9 @@ interface PrismCanvasProps {
   height?: number;
 }
 
+// Hero (overview) animation speed. 1 = original speed; lower is calmer.
+const HERO_SPEED = 0.45;
+
 const CHANNEL_RGB: Record<Channel, [number, number, number]> = {
   flare: [255, 90, 38],
   scatter: [92, 225, 255],
@@ -135,6 +138,9 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
     const bubbles: DepthBubble[] = [];
     const drops: DepthDrop[] = [];
     let waveEnergy = 0;
+    // Frame-rate independent motion for the hero: 1 = one 60fps frame.
+    let lastMs = 0;
+    let motion = 1;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -255,7 +261,7 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
 
     const drawAllMode = (t: number) => {
       const ptr = pointerRef.current;
-      const tilt = ptr.active ? (ptr.smoothY - 0.5) * 58 : Math.sin(t * 0.55) * 11;
+      const tilt = ptr.active ? (ptr.smoothY - 0.5) * 58 : Math.sin(t * 0.55 * HERO_SPEED) * 11;
       const shiftX = ptr.active ? (ptr.smoothX - 0.5) * 18 : 0;
 
       const cx = width * 0.34 + shiftX;
@@ -408,13 +414,13 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
       });
 
       // Travelling photon packets starting from exact glass exit point
-      if (!reducedMotion && Math.random() < 0.07) {
+      if (!reducedMotion && Math.random() < 0.07 * motion) {
         const ch = (['flare', 'scatter', 'depth'] as Channel[])[Math.floor(Math.random() * 3)];
         packets.push({ t: 0, speed: 0.011 + Math.random() * 0.008, channel: ch, size: 2.6 + Math.random() * 1.8 });
       }
       for (let i = packets.length - 1; i >= 0; i--) {
         const pk = packets[i];
-        if (!reducedMotion) pk.t += pk.speed;
+        if (!reducedMotion) pk.t += pk.speed * motion;
         const spec = beamSpecs.find((b) => b.ch === pk.channel)!;
         const px = spec.exitX + (width - spec.exitX) * pk.t;
         const py = spec.exitY + (spec.endY - spec.exitY) * pk.t;
@@ -464,12 +470,12 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
       ctx.stroke();
 
       // Incoming SOL fee pulses travelling toward the prism
-      if (!reducedMotion && Math.random() < 0.025) {
+      if (!reducedMotion && Math.random() < 0.025 * motion) {
         incoming.push({ t: 0, speed: 0.024, triggered: false });
       }
       for (let i = incoming.length - 1; i >= 0; i--) {
         const inc = incoming[i];
-        if (!reducedMotion) inc.t += inc.speed;
+        if (!reducedMotion) inc.t += inc.speed * motion;
         const ix = strikeX * inc.t;
         const iy = inY + (strikeY - inY) * inc.t;
         const ig = ctx.createRadialGradient(ix, iy, 1, ix, iy, 16);
@@ -894,9 +900,13 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
 
     const frame = (nowMs: number) => {
       const t = nowMs * 0.001;
+      const frames = lastMs ? Math.min(3, (nowMs - lastMs) / (1000 / 60)) : 1;
+      lastMs = nowMs;
+      motion = mode === 'all' ? frames * HERO_SPEED : 1;
       const ptr = pointerRef.current;
-      ptr.smoothX += (ptr.x - ptr.smoothX) * 0.1;
-      ptr.smoothY += (ptr.y - ptr.smoothY) * 0.1;
+      const ease = mode === 'all' ? 1 - Math.pow(0.9, motion) : 0.1;
+      ptr.smoothX += (ptr.x - ptr.smoothX) * ease;
+      ptr.smoothY += (ptr.y - ptr.smoothY) * ease;
 
       ctx.clearRect(0, 0, width, h);
       const bg = ctx.createLinearGradient(0, 0, 0, h);
@@ -910,10 +920,11 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
       else if (mode === 'scatter') drawScatterMode(t);
       else drawDepthMode(t);
 
-      pulseRef.current.flare *= 0.94;
-      pulseRef.current.scatter *= 0.94;
-      pulseRef.current.depth *= 0.94;
-      pulseRef.current.shock *= 0.92;
+      const fade = Math.pow(0.94, motion);
+      pulseRef.current.flare *= fade;
+      pulseRef.current.scatter *= fade;
+      pulseRef.current.depth *= fade;
+      pulseRef.current.shock *= Math.pow(0.92, motion);
 
       if (!reducedMotion) {
         raf = requestAnimationFrame(frame);
