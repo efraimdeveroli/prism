@@ -8,7 +8,7 @@
 //   launch back end wired in first).
 // - xUrl / telegramUrl: empty strings hide the matching links everywhere.
 export const SITE = {
-  mint: '',
+  mint: 'HRYHP3wqTNJhf74ZweVjNyfRJ7VBgx8tJW2y2k2caNpm',
   engineWallet: '',
   launchesOpen: false,
   xUrl: 'https://x.com/tryprismlaunch',
