@@ -1,0 +1,47 @@
+'use client';
+
+import React, { useState } from 'react';
+import { shortAddr } from '@/lib/format';
+
+interface CopyCAProps {
+  ca: string;
+  compact?: boolean;
+  label?: string;
+}
+
+export function CopyCA({ ca, compact = false, label = 'CA' }: CopyCAProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(ca);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = ca;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className={`ca-pill${compact ? ' ca-compact' : ''}${copied ? ' ca-done' : ''}`}
+      title="Copy contract address"
+    >
+      <span className="ca-key">{label}</span>
+      <span className="ca-val num">{compact ? shortAddr(ca, 4, 4) : ca}</span>
+      <span className="ca-ico" aria-hidden="true">
+        {copied ? '✓' : '⧉'}
+      </span>
+      <span className="sr-only" aria-live="polite">
+        {copied ? 'Copied to clipboard' : ''}
+      </span>
+    </button>
+  );
+}
