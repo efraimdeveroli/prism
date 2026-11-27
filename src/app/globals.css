@@ -2316,3 +2316,16 @@ select {
 .wallet-ico-img.padded {
   border: 1px solid var(--line);
 }
+
+.ca-pill.ca-empty {
+  cursor: default;
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+.ca-pill.ca-empty:hover {
+  background: var(--surface);
+}
+.ca-pill.ca-empty .ca-val {
+  color: var(--ink-3);
+  letter-spacing: 0.12em;
+}

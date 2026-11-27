@@ -12,6 +12,16 @@ interface CopyCAProps {
 export function CopyCA({ ca, compact = false, label = 'CA' }: CopyCAProps) {
   const [copied, setCopied] = useState(false);
 
+  // No contract address yet: show the spot where it will go.
+  if (!ca) {
+    return (
+      <span className={`ca-pill ca-empty${compact ? ' ca-compact' : ''}`} title="Contract address will be posted here">
+        <span className="ca-key">{label}</span>
+        <span className="ca-val num">TBA</span>
+      </span>
+    );
+  }
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(ca);

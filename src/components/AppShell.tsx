@@ -160,9 +160,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </>
           ) : (
             <>
-              <span className="side-soon">
-                <span className="live-dot" /> Launching soon
-              </span>
+              <CopyCA ca={snapshot.mint} compact />
               <Link href="/launch" className="btn btn-primary btn-full" onClick={() => setOpen(false)}>
                 Be the first to launch
               </Link>

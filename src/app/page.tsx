@@ -17,11 +17,6 @@ export default function OverviewPage() {
     <>
       <section className="hero-banner">
         <div className="hero-copy">
-          {!IS_LIVE ? (
-            <span className="prelaunch-badge">
-              <span className="live-dot" /> Launching soon · Be one of the first
-            </span>
-          ) : null}
           <h1 className="display">
             One fee.
             <br />
@@ -47,16 +42,19 @@ export default function OverviewPage() {
                 <CopyCA ca={snapshot.mint} />
               </>
             ) : (
-              <Link href="/launch" className="btn btn-primary">
-                Be the first to launch
-              </Link>
+              <>
+                <Link href="/launch" className="btn btn-primary">
+                  Be the first to launch
+                </Link>
+                <CopyCA ca={snapshot.mint} />
+              </>
             )}
             <Link href="/how" className="btn btn-subtle">
               How it works
             </Link>
-            {!IS_LIVE && SITE.xUrl ? (
+            {SITE.xUrl ? (
               <a href={SITE.xUrl} target="_blank" rel="noreferrer" className="btn btn-subtle">
-                Follow for launch day ↗
+                Follow on X ↗
               </a>
             ) : null}
           </div>
@@ -288,9 +286,12 @@ export default function OverviewPage() {
               <CopyCA ca={snapshot.mint} />
             </>
           ) : (
-            <Link href="/launch" className="btn btn-primary">
-              Be the first to launch
-            </Link>
+            <>
+              <Link href="/launch" className="btn btn-primary">
+                Be the first to launch
+              </Link>
+              <CopyCA ca={snapshot.mint} />
+            </>
           )}
           {SITE.xUrl ? (
             <a href={SITE.xUrl} target="_blank" rel="noreferrer" className="btn btn-subtle">
