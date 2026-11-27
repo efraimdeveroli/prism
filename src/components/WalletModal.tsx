@@ -4,8 +4,25 @@ import React, { useEffect, useRef, useState } from 'react';
 import { MockWallet, WALLETS, useWallet } from '@/lib/wallet-context';
 import { shortAddr } from '@/lib/format';
 
-// Neutral generated icon: coloured rounded square with the wallet's initial.
+// Wallet icon: the official icon when we have one, otherwise a tile with the initial.
 export function WalletIcon({ wallet, size = 34 }: { wallet: MockWallet; size?: number }) {
+  if (wallet.icon) {
+    return (
+      <span
+        className={`wallet-ico wallet-ico-img${wallet.padded ? ' padded' : ''}`}
+        aria-hidden="true"
+        style={{
+          width: size,
+          height: size,
+          padding: wallet.padded ? Math.round(size * 0.18) : 0,
+          background: wallet.padded ? wallet.color : 'transparent',
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={wallet.icon} alt="" width={size} height={size} />
+      </span>
+    );
+  }
   return (
     <span
       className="wallet-ico"

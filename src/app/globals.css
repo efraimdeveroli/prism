@@ -2299,3 +2299,20 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .wm-spinner, .wm-backdrop, .wm-modal { animation: none; }
 }
+
+.wallet-ico-img {
+  overflow: hidden;
+  box-shadow: none;
+}
+.wallet-ico-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.wallet-ico-img {
+  box-sizing: border-box;
+}
+.wallet-ico-img.padded {
+  border: 1px solid var(--line);
+}

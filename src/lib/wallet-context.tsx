@@ -8,15 +8,17 @@ import React, { createContext, useCallback, useContext, useRef, useState } from 
 export interface MockWallet {
   id: string;
   name: string;
-  color: string; // neutral generated icon colour (not an official logo)
+  color: string; // fallback tile colour
+  icon?: string; // official icon from the wallet's Solana wallet-adapter package
+  padded?: boolean; // icon has a transparent background, so draw it on a tile
   tag?: string;
 }
 
 export const WALLETS: MockWallet[] = [
-  { id: 'phantom', name: 'Phantom', color: '#8B7CF6', tag: 'Recommended' },
-  { id: 'solflare', name: 'Solflare', color: '#F59E0B' },
-  { id: 'backpack', name: 'Backpack', color: '#EF4444' },
-  { id: 'ledger', name: 'Ledger', color: '#64748B', tag: 'Hardware' },
+  { id: 'phantom', name: 'Phantom', color: '#AB9FF2', icon: '/wallets/phantom.svg', tag: 'Recommended' },
+  { id: 'solflare', name: 'Solflare', color: '#FCEF46', icon: '/wallets/solflare.svg' },
+  { id: 'backpack', name: 'Backpack', color: '#1f2430', icon: '/wallets/backpack.png', padded: true },
+  { id: 'ledger', name: 'Ledger', color: '#1f2430', icon: '/wallets/ledger.svg', padded: true, tag: 'Hardware' },
 ];
 
 export type WalletStatus = 'disconnected' | 'connecting' | 'connected';
