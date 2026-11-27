@@ -11,7 +11,7 @@ export const SITE = {
   mint: '',
   engineWallet: '',
   launchesOpen: false,
-  xUrl: 'https://x.com/prismpadsol',
+  xUrl: 'https://x.com/tryprismlaunch',
   telegramUrl: '',
 };
 
