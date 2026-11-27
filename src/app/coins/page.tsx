@@ -4,12 +4,15 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useEngine } from '@/lib/engine-context';
 import { fmtCompact, fmtSol, fmtUsd, timeAgo } from '@/lib/format';
+import { useNow } from '@/lib/use-now';
+import { TokenArt } from '@/components/TokenArt';
 
 type SortKey = 'mcap' | 'burned' | 'graduation' | 'newest';
 type StatusFilter = 'all' | 'graduated' | 'near';
 
 export default function CoinsPage() {
   const { coins } = useEngine();
+  const now = useNow();
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('mcap');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -47,8 +50,8 @@ export default function CoinsPage() {
           <div>
             <h1 className="display-s">Coins</h1>
             <p className="lede" style={{ marginTop: 8 }}>
-              Self-fueling coins running PRISM. Every token refracts its own creator fees into
-              Flare, Scatter, and Depth on isolated books.
+              Every coin here runs the PRISM engine: its own trading fees burn its supply, find it
+              new holders and lock its liquidity. Each coin&apos;s money is kept separate.
             </p>
           </div>
           <Link href="/launch" className="btn btn-primary">
@@ -121,9 +124,7 @@ export default function CoinsPage() {
                   {coin.imageUrl ? (
                     <img src={coin.imageUrl} alt={coin.name} />
                   ) : (
-                    <span className="num" style={{ color: coin.accentColor }}>
-                      {coin.symbol.slice(0, 2)}
-                    </span>
+                    <TokenArt seed={coin.symbol} accent={coin.accentColor} size={52} />
                   )}
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
@@ -136,7 +137,7 @@ export default function CoinsPage() {
                     </span>
                   </div>
                   <div className="num" style={{ fontSize: 12, color: 'var(--ink-3)', marginTop: 2 }}>
-                    ${coin.symbol} · {timeAgo(coin.launchedAt)}
+                    ${coin.symbol} · launched {timeAgo(coin.launchedAt, now)}
                   </div>
                 </div>
               </div>
@@ -147,7 +148,7 @@ export default function CoinsPage() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: 'var(--ink-3)' }}>
-                  <span>{coin.graduated ? 'Graduated · PumpSwap LP' : 'Bonding curve'}</span>
+                  <span>{coin.graduated ? 'Graduated to PumpSwap' : 'Progress to PumpSwap'}</span>
                   <span className="num">{coin.graduationPct.toFixed(1)}%</span>
                 </div>
                 <div className="progress-track" style={{ height: 6 }}>
@@ -157,20 +158,33 @@ export default function CoinsPage() {
 
               <div className="coin-meta-row">
                 <div className="coin-mini-stat">
-                  <span style={{ color: 'var(--flare-soft)' }}>Flare</span>
+                  <span style={{ color: 'var(--flare-soft)' }}>Burned</span>
                   <strong className="num">{fmtCompact(coin.flareBurnedTokens)}</strong>
                 </div>
                 <div className="coin-mini-stat">
-                  <span style={{ color: 'var(--scatter-soft)' }}>Scatter</span>
+                  <span style={{ color: 'var(--scatter-soft)' }}>New holders</span>
                   <strong className="num">{coin.scatterWalletsReached.toLocaleString('en-US')}</strong>
                 </div>
                 <div className="coin-mini-stat">
-                  <span style={{ color: 'var(--depth-soft)' }}>Depth</span>
+                  <span style={{ color: 'var(--depth-soft)' }}>Liquidity</span>
                   <strong className="num">{fmtSol(coin.depthFundSol, 2)} SOL</strong>
                 </div>
               </div>
             </Link>
           ))}
+          <Link href="/launch" className="coin-card coin-card-cta">
+            <div className="cta-art" aria-hidden="true">
+              <TokenArt seed="YOUR" accent="#EEF2F7" size={54} />
+            </div>
+            <strong style={{ fontSize: 17 }}>Your coin here</strong>
+            <p className="muted" style={{ fontSize: 13, lineHeight: 1.5 }}>
+              Launch on pump.fun with the PRISM engine built in. Burns, new holders and locked
+              liquidity from your very first trade.
+            </p>
+            <span className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
+              Launch a coin →
+            </span>
+          </Link>
         </section>
       )}
     </>

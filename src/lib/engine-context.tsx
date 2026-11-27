@@ -5,7 +5,10 @@ import { Channel, FeedEvent, LaunchedCoin, PrismSnapshot, WalletCheckResult } fr
 import { randomMint, randomTxSig } from './format';
 
 const BASE_TIME = 1795799000000;
-const NOW = BASE_TIME;
+// Seeded demo activity is placed relative to the visitor's clock so the feed reads
+// "just now / 2m ago" instead of a fixed date. The server render keeps BASE_TIME;
+// times only show after mount, so this never causes a hydration mismatch.
+const NOW = typeof window === 'undefined' ? BASE_TIME : Date.now();
 
 const INITIAL_SNAPSHOT: PrismSnapshot = {
   symbol: 'PRISM',
@@ -65,15 +68,15 @@ const INITIAL_SNAPSHOT: PrismSnapshot = {
     volume24hUsd: 1_840_000,
   },
   workers: [
-    { id: 'fees', name: 'fees', role: 'Claims creator fees from pump.fun', status: 'healthy', lastBeatSec: 4, ops24h: 412 },
-    { id: 'discovery', name: 'discovery', role: 'Scans active Solana traders', status: 'healthy', lastBeatSec: 2, ops24h: 18420 },
-    { id: 'eligibility', name: 'eligibility', role: 'Filters bots, pools & prior recipients', status: 'healthy', lastBeatSec: 3, ops24h: 6210 },
-    { id: 'buyback', name: 'buyback', role: 'Executes market buybacks via Jupiter/Pump', status: 'healthy', lastBeatSec: 6, ops24h: 318 },
-    { id: 'distribution', name: 'distribution', role: 'Sends Scatter tokens to new wallets', status: 'healthy', lastBeatSec: 5, ops24h: 984 },
-    { id: 'confirm', name: 'confirm', role: 'Finalizes signatures & updates ledger', status: 'healthy', lastBeatSec: 1, ops24h: 1412 },
-    { id: 'stats', name: 'stats', role: 'Reconciles on-chain balances & holders', status: 'healthy', lastBeatSec: 8, ops24h: 288 },
-    { id: 'burn', name: 'burn', role: 'Executes permanent SPL token burns', status: 'healthy', lastBeatSec: 7, ops24h: 194 },
-    { id: 'liquidity', name: 'liquidity', role: 'Monitors graduation & burns PumpSwap LP', status: 'healthy', lastBeatSec: 3, ops24h: 288 },
+    { id: 'fees', name: 'fees', role: 'Collects trading fees from pump.fun', status: 'healthy', lastBeatSec: 4, ops24h: 412 },
+    { id: 'discovery', name: 'discovery', role: 'Finds active Solana traders', status: 'healthy', lastBeatSec: 2, ops24h: 18420 },
+    { id: 'eligibility', name: 'eligibility', role: 'Filters out bots and repeat wallets', status: 'healthy', lastBeatSec: 3, ops24h: 6210 },
+    { id: 'buyback', name: 'buyback', role: 'Buys $PRISM on the market', status: 'healthy', lastBeatSec: 6, ops24h: 318 },
+    { id: 'distribution', name: 'distribution', role: 'Sends free $PRISM to new holders', status: 'healthy', lastBeatSec: 5, ops24h: 984 },
+    { id: 'confirm', name: 'confirm', role: 'Confirms every transaction landed', status: 'healthy', lastBeatSec: 1, ops24h: 1412 },
+    { id: 'stats', name: 'stats', role: 'Checks balances against the blockchain', status: 'healthy', lastBeatSec: 8, ops24h: 288 },
+    { id: 'burn', name: 'burn', role: 'Burns $PRISM forever', status: 'healthy', lastBeatSec: 7, ops24h: 194 },
+    { id: 'liquidity', name: 'liquidity', role: 'Watches for graduation, then locks liquidity', status: 'healthy', lastBeatSec: 3, ops24h: 288 },
   ],
   feed: [
     {
@@ -93,7 +96,7 @@ const INITIAL_SNAPSHOT: PrismSnapshot = {
       solAmount: 0.38,
       tokenAmount: 284_000,
       wallets: 18,
-      summary: 'Scattered 284,000 $PRISM to 18 new traders',
+      summary: 'Sent 284,000 $PRISM to 18 new holders',
     },
     {
       id: 'ev-3',
@@ -102,7 +105,7 @@ const INITIAL_SNAPSHOT: PrismSnapshot = {
       timestamp: NOW - 79_000,
       solAmount: 0.41,
       tokenAmount: 0,
-      summary: 'Reserved +0.41 SOL in Depth LP fund (47.05 SOL total)',
+      summary: 'Saved +0.41 SOL for locked liquidity (47.05 SOL total)',
     },
     {
       id: 'ev-4',
@@ -121,7 +124,7 @@ const INITIAL_SNAPSHOT: PrismSnapshot = {
       solAmount: 0.44,
       tokenAmount: 326_800,
       wallets: 22,
-      summary: 'Scattered 326,800 $PRISM to 22 new traders',
+      summary: 'Sent 326,800 $PRISM to 22 new holders',
     },
   ],
 };
@@ -131,12 +134,9 @@ const INITIAL_COINS: LaunchedCoin[] = [
     mint: 'LUX8aK2mN5vR9qT4wL1cY7bH3jF6dZ2nA9pQ4prsm',
     name: 'Lux Optical',
     symbol: 'LUX',
-    description: 'High-velocity refraction meme coin feeding every creator fee back into supply burn, new holders, and permanent PumpSwap depth.',
+    description: 'The first coin to graduate on PRISM. Its fees burn supply, find new holders and lock liquidity, all on autopilot.',
     imageUrl: null,
     accentColor: '#ff5a26',
-    twitter: 'https://x.com',
-    telegram: 'https://t.me',
-    website: 'https://prism.fun',
     launchedAt: NOW - 1000 * 60 * 60 * 14,
     graduated: true,
     graduationPct: 100,
@@ -155,7 +155,7 @@ const INITIAL_COINS: LaunchedCoin[] = [
         timestamp: NOW - 90_000,
         solAmount: 4.2,
         tokenAmount: 1_850_000,
-        summary: 'Deposited 4.20 SOL + 1.85M $LUX into PumpSwap & burned LP',
+        summary: 'Locked 4.20 SOL + 1.85M $LUX into PumpSwap liquidity forever',
       },
       {
         id: 'lux-2',
@@ -172,10 +172,9 @@ const INITIAL_COINS: LaunchedCoin[] = [
     mint: 'CAUS4mN7vR2qT8wL5cY1bH9jF3dZ6nA2pQ8prsm',
     name: 'Caustic',
     symbol: 'CAUSTIC',
-    description: 'Pure light bent through Solana liquidity. Zero dev share, 100% automated three-way split.',
+    description: 'Light bent through Solana. No dev wallet, every fee split three ways automatically.',
     imageUrl: null,
     accentColor: '#5ce1ff',
-    twitter: 'https://x.com',
     launchedAt: NOW - 1000 * 60 * 60 * 6,
     graduated: false,
     graduationPct: 82.4,
@@ -195,7 +194,7 @@ const INITIAL_COINS: LaunchedCoin[] = [
         solAmount: 0.29,
         tokenAmount: 412_000,
         wallets: 14,
-        summary: 'Scattered 412,000 $CAUSTIC to 14 new traders',
+        summary: 'Sent 412,000 $CAUSTIC to 14 new holders',
       },
     ],
   },
@@ -203,10 +202,9 @@ const INITIAL_COINS: LaunchedCoin[] = [
     mint: 'KLVN9qT3wL6cY2bH8jF4dZ1nA7pQ5mN3vR2prsm',
     name: 'Kelvin 6500',
     symbol: 'KELVIN',
-    description: 'Daylight-balanced deflationary token running the PRISM engine since block one.',
+    description: 'Running the PRISM engine since its first trade. Supply shrinks every day.',
     imageUrl: null,
     accentColor: '#3b6bff',
-    website: 'https://prism.fun',
     launchedAt: NOW - 1000 * 60 * 95,
     graduated: false,
     graduationPct: 41.8,
@@ -244,11 +242,11 @@ export const SAMPLE_WALLETS: Record<string, WalletCheckResult> = {
     address: '4nQ2wL8mR5cY1bH6jF3dZ8nA4pQ9vK7xT2sM6rP1eW5',
     received: false,
     inQueue: true,
-    reason: 'Qualified active Solana trader — queued for an upcoming Scatter round.',
+    reason: 'You’re an active Solana trader, so you’re lined up for an upcoming drop. Nothing to do, it lands in your wallet.',
   },
 };
 
-type PulseListener = (channel: Channel) => void;
+type PulseListener = (channel: Channel, event?: FeedEvent) => void;
 
 interface EngineContextValue {
   snapshot: PrismSnapshot;
@@ -285,8 +283,8 @@ export function EngineProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const emitPulse = useCallback((channel: Channel) => {
-    listenersRef.current.forEach((fn) => fn(channel));
+  const emitPulse = useCallback((channel: Channel, event?: FeedEvent) => {
+    listenersRef.current.forEach((fn) => fn(channel, event));
   }, []);
 
   const triggerRefraction = useCallback(
@@ -301,8 +299,8 @@ export function EngineProvider({ children }: { children: React.ReactNode }) {
         channel === 'flare'
           ? `Burned ${tokenAmount.toLocaleString('en-US')} $PRISM (${solAmount.toFixed(2)} SOL buyback)`
           : channel === 'scatter'
-            ? `Scattered ${tokenAmount.toLocaleString('en-US')} $PRISM to ${wallets} new traders`
-            : `Reserved +${solAmount.toFixed(2)} SOL in Depth LP fund`;
+            ? `Sent ${tokenAmount.toLocaleString('en-US')} $PRISM to ${wallets} new holders`
+            : `Saved +${solAmount.toFixed(2)} SOL for locked liquidity`;
 
       const event: FeedEvent = {
         id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -376,7 +374,7 @@ export function EngineProvider({ children }: { children: React.ReactNode }) {
         };
       });
 
-      emitPulse(channel);
+      emitPulse(channel, event);
     },
     [emitPulse],
   );
@@ -416,14 +414,14 @@ export function EngineProvider({ children }: { children: React.ReactNode }) {
         address,
         received: false,
         inQueue: true,
-        reason: 'Eligible active trader — currently in the Scatter distribution queue.',
+        reason: 'You’re an active Solana trader, so you’re lined up for an upcoming drop. Nothing to do, it lands in your wallet.',
       };
     }
     return {
       address,
       received: false,
       inQueue: false,
-      reason: 'Not yet delivered. Wallets with recent multi-token Solana activity enter the queue automatically.',
+      reason: 'No drop yet. Wallets that trade a few different Solana tokens join the line automatically.',
     };
   }, []);
 

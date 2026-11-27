@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { DepthIcon, FlareIcon, PrismLockup, ScatterIcon } from './PrismLogo';
 import { CopyCA } from './CopyCA';
 import { useEngine } from '@/lib/engine-context';
+import { SITE } from '@/lib/site';
 
 function NavIcon({ type }: { type: 'home' | 'launch' | 'coins' | 'transparency' | 'how' }) {
   if (type === 'home') {
@@ -51,9 +52,9 @@ function NavIcon({ type }: { type: 'home' | 'launch' | 'coins' | 'transparency' 
 
 const PROTOCOL_NAV = [
   { href: '/', label: 'Overview', kind: 'home' as const },
-  { href: '/flare', label: 'Flare', kind: 'flare' as const, badge: '33.3%' },
-  { href: '/scatter', label: 'Scatter', kind: 'scatter' as const, badge: '33.3%' },
-  { href: '/depth', label: 'Depth', kind: 'depth' as const, badge: '33.3%' },
+  { href: '/flare', label: 'Flare', kind: 'flare' as const, badge: '1/3' },
+  { href: '/scatter', label: 'Scatter', kind: 'scatter' as const, badge: '1/3' },
+  { href: '/depth', label: 'Depth', kind: 'depth' as const, badge: '1/3' },
 ];
 
 const ECOSYSTEM_NAV = [
@@ -66,7 +67,7 @@ const ECOSYSTEM_NAV = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const { snapshot, simPaused, setSimPaused, triggerRefraction } = useEngine();
+  const { snapshot } = useEngine();
 
   const renderLink = (item: { href: string; label: string; kind: 'home' | 'flare' | 'scatter' | 'depth' | 'launch' | 'coins' | 'transparency' | 'how'; badge?: string }) => {
     const active =
@@ -144,27 +145,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="side-foot">
           <CopyCA ca={snapshot.mint} compact />
-          <div className="side-status">
-            <span className={`live-dot${simPaused ? ' paused' : ''}`} />
-            <span className="status-text">
-              {simPaused ? 'Sim paused' : 'Engine live · Sim'}
-            </span>
-            <button
-              type="button"
-              className="status-btn"
-              onClick={() => setSimPaused(!simPaused)}
-              title={simPaused ? 'Resume live simulation' : 'Pause live simulation'}
-            >
-              {simPaused ? 'Resume' : 'Pause'}
-            </button>
-          </div>
-          <button
-            type="button"
-            className="btn btn-subtle btn-full"
-            onClick={() => triggerRefraction()}
+          <a
+            href={`https://pump.fun/coin/${snapshot.mint}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-primary btn-full"
           >
-            Simulate fee split
-          </button>
+            Buy $PRISM ↗
+          </a>
         </div>
       </aside>
 
@@ -184,12 +172,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <a href={`https://solscan.io/token/${snapshot.mint}`} target="_blank" rel="noreferrer">
               Solscan ↗
             </a>
-            <a href="https://x.com" target="_blank" rel="noreferrer">
-              X ↗
-            </a>
-            <a href="https://t.me" target="_blank" rel="noreferrer">
-              Telegram ↗
-            </a>
+            {SITE.xUrl ? (
+              <a href={SITE.xUrl} target="_blank" rel="noreferrer">
+                X ↗
+              </a>
+            ) : null}
+            {SITE.telegramUrl ? (
+              <a href={SITE.telegramUrl} target="_blank" rel="noreferrer">
+                Telegram ↗
+              </a>
+            ) : null}
           </nav>
         </footer>
       </main>

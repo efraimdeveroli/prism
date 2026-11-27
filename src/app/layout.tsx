@@ -20,7 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'PRISM — One fee. Refracted three ways.',
   description:
-    'Every $PRISM creator fee is refracted into thirds on-chain: Flare buyback & burn, Scatter new-holder distribution, and Depth permanent liquidity.',
+    'No dev wallet. Every $PRISM trading fee is split three ways: a third buys and burns $PRISM, a third gives it to new holders, and a third locks liquidity forever.',
   icons: {
     icon: '/icon.svg',
   },

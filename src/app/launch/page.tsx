@@ -5,16 +5,17 @@ import { useRouter } from 'next/navigation';
 import { useEngine } from '@/lib/engine-context';
 import { fmtCompact, fmtUsd, shortAddr } from '@/lib/format';
 import { DepthIcon, FlareIcon, ScatterIcon } from '@/components/PrismLogo';
+import { TokenArt } from '@/components/TokenArt';
 
 type LaunchStep = 'idle' | 'upload' | 'sign' | 'send' | 'done';
 type PriorityTier = 'standard' | 'fast' | 'turbo';
 
 const STEP_COPY: Record<LaunchStep, string> = {
   idle: 'Launch on pump.fun',
-  upload: '1/3 · Pinning artwork & metadata to IPFS…',
-  sign: '2/3 · Approve transaction in wallet…',
-  send: '3/3 · Confirming on Solana mainnet…',
-  done: 'Launched! Opening coin dashboard…',
+  upload: 'Step 1 of 3 · Uploading your artwork…',
+  sign: 'Step 2 of 3 · Approve in your wallet…',
+  send: 'Step 3 of 3 · Confirming on Solana…',
+  done: 'Launched! Opening your coin page…',
 };
 
 const PRIORITY_SOL: Record<PriorityTier, { label: string; sol: number }> = {
@@ -174,9 +175,9 @@ export default function LaunchPage() {
       <section className="chamber-head">
         <h1 className="display-s">Launch a self-fueling coin</h1>
         <p className="lede">
-          Stop sending creator fees to a dev wallet. Launch on pump.fun with PRISM&apos;s autonomous
-          33.3% / 33.3% / 33.3% engine baked in — your coin&apos;s own volume burns its supply,
-          grows its holders, and locks its pool automatically.
+          Your coin&apos;s own trading burns its supply, finds it new holders and locks its
+          liquidity. You don&apos;t lift a finger. It launches on pump.fun like any other coin, with
+          every fee split a third each, automatically and for good.
         </p>
       </section>
 
@@ -185,7 +186,7 @@ export default function LaunchPage() {
           {/* Media uploads: Square Token Icon + Optional 3:1 Banner */}
           <div className="field-row">
             <div className="field">
-              <span className="field-label">Token artwork (1:1) *</span>
+              <span className="field-label">Coin image (square) *</span>
               <label
                 className="dropzone"
                 onDragOver={(e) => e.preventDefault()}
@@ -222,7 +223,7 @@ export default function LaunchPage() {
             </div>
 
             <div className="field">
-              <span className="field-label">Banner (3:1, optional)</span>
+              <span className="field-label">Banner (wide, optional)</span>
               <label
                 className="dropzone"
                 onDragOver={(e) => e.preventDefault()}
@@ -367,7 +368,7 @@ export default function LaunchPage() {
           {/* Initial Buy + Execution Settings */}
           <div className="field">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="field-label">Initial dev buy (optional, SOL)</span>
+              <span className="field-label">Buy some at launch (optional, SOL)</span>
               {firstBuyNum > 0 ? (
                 <span className="meta-label num" style={{ color: 'var(--scatter-soft)' }}>
                   ≈ {fmtCompact(estTokens)} ${cleanTicker} ({estSupplyPct}% supply)
@@ -421,7 +422,7 @@ export default function LaunchPage() {
               </div>
             </div>
             <div className="field">
-              <span className="field-label">Priority / Jito tip</span>
+              <span className="field-label">Transaction speed</span>
               <div className="filter-pills">
                 {(Object.keys(PRIORITY_SOL) as PriorityTier[]).map((tier) => (
                   <button
@@ -441,7 +442,7 @@ export default function LaunchPage() {
           {/* Wallet */}
           <div className="field">
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="field-label">Connected wallet *</span>
+              <span className="field-label">Your wallet *</span>
               {walletAddr ? (
                 <span className="meta-label num" style={{ color: 'var(--ok)' }}>
                   Balance: {walletBalSol.toFixed(2)} SOL
@@ -473,8 +474,8 @@ export default function LaunchPage() {
           {error ? <div className="err-banner">{error}</div> : null}
 
           <div className="reassurance-line">
-            ✓ Your initial buy tokens go straight to your wallet. Only creator fees route to the
-            PRISM engine.
+            ✓ Anything you buy at launch goes straight to your wallet. Only the trading fees go to
+            the PRISM engine.
           </div>
 
           <button type="submit" className="btn btn-primary" disabled={!canLaunch}>
@@ -496,13 +497,7 @@ export default function LaunchPage() {
           <div style={{ padding: '0 22px 22px', display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="preview-coin-head" style={{ marginTop: -26 }}>
               <div className="coin-avatar" style={{ width: 60, height: 60, border: '2px solid var(--bg)' }}>
-                {imageUrl ? (
-                  <img src={imageUrl} alt="" />
-                ) : (
-                  <span className="num" style={{ color: 'var(--ink-2)' }}>
-                    {cleanTicker.slice(0, 2)}
-                  </span>
-                )}
+                {imageUrl ? <img src={imageUrl} alt="" /> : <TokenArt seed={cleanTicker} accent="#5CE1FF" size={56} />}
               </div>
               <div style={{ paddingTop: 22 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -527,33 +522,33 @@ export default function LaunchPage() {
               <div className="split-item">
                 <FlareIcon size={16} />
                 <strong className="num" style={{ color: 'var(--flare-soft)' }}>
-                  33.33%
+                  1/3
                 </strong>
-                <span>buys ${cleanTicker} back and burns it</span>
+                <span>buys ${cleanTicker} and burns it forever</span>
               </div>
               <div className="split-item">
                 <ScatterIcon size={16} />
                 <strong className="num" style={{ color: 'var(--scatter-soft)' }}>
-                  33.34%
+                  1/3
                 </strong>
-                <span>buys &amp; scatters it to active Solana traders</span>
+                <span>gives ${cleanTicker} free to active Solana traders</span>
               </div>
               <div className="split-item">
                 <DepthIcon size={16} />
                 <strong className="num" style={{ color: 'var(--depth-soft)' }}>
-                  33.33%
+                  1/3
                 </strong>
-                <span>locks into PumpSwap LP, LP burned</span>
+                <span>locks liquidity on PumpSwap that can never be pulled</span>
               </div>
             </div>
 
             <div className="cost-list">
               <div className="cost-row">
-                <span>Initial dev buy</span>
+                <span>Your first buy</span>
                 <strong className="num">{firstBuyNum > 0 ? `${firstBuyNum.toFixed(2)} SOL` : 'None'}</strong>
               </div>
               <div className="cost-row">
-                <span>Engine gas seed</span>
+                <span>Starter SOL for the engine</span>
                 <strong className="num">{engineSeed.toFixed(2)} SOL</strong>
               </div>
               <div className="cost-row">
@@ -573,9 +568,10 @@ export default function LaunchPage() {
             </div>
 
             <p className="muted" style={{ fontSize: 12, lineHeight: 1.55 }}>
-              Your coin launches on pump.fun from your wallet. Its creator authority is assigned to
-              an isolated PRISM engine wallet so 100% of creator fees power Flare, Scatter, and
-              Depth. Tokens from your initial buy go directly to your wallet.
+              Your coin launches on pump.fun from your wallet. Its trading fees go to a PRISM engine
+              wallet that only your coin uses, so every fee powers Flare, Scatter and Depth. The
+              0.01 SOL starter pays for the engine&apos;s first transactions. Anything you buy at launch
+              goes straight to you.
             </p>
           </div>
         </aside>

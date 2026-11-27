@@ -35,7 +35,14 @@ export function CopyCA({ ca, compact = false, label = 'CA' }: CopyCAProps) {
       title="Copy contract address"
     >
       <span className="ca-key">{label}</span>
-      <span className="ca-val num">{compact ? shortAddr(ca, 4, 4) : ca}</span>
+      {compact ? (
+        <span className="ca-val num">{shortAddr(ca, 4, 4)}</span>
+      ) : (
+        <>
+          <span className="ca-val ca-full num">{ca}</span>
+          <span className="ca-val ca-short num">{shortAddr(ca, 6, 6)}</span>
+        </>
+      )}
       <span className="ca-ico" aria-hidden="true">
         {copied ? '✓' : '⧉'}
       </span>

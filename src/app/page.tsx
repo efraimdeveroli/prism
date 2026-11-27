@@ -11,6 +11,8 @@ import { DepthIcon, FlareIcon, ScatterIcon } from '@/components/PrismLogo';
 import { RollingNumber } from '@/components/RollingNumber';
 import { VolumeSimulator } from '@/components/VolumeSimulator';
 import { LiveFeed } from '@/components/LiveFeed';
+import { WalletChecker } from '@/components/WalletChecker';
+import { SITE } from '@/lib/site';
 
 export default function OverviewPage() {
   const { snapshot, subscribePulse } = useEngine();
@@ -45,22 +47,22 @@ export default function OverviewPage() {
             Refracted three ways.
           </h1>
           <p className="lede">
-            Zero dev take. Every trade automatically buys &amp; burns supply, seeds active Solana
-            traders, and locks permanent liquidity — on-chain, nonstop.
+            No dev wallet. Every trade&apos;s fee is split three ways: a third buys and burns
+            $PRISM, a third gives $PRISM to new holders, and a third locks liquidity forever.
           </p>
 
           <div className="hero-actions">
-            <CopyCA ca={snapshot.mint} />
             <a
               href={`https://pump.fun/coin/${snapshot.mint}`}
               target="_blank"
               rel="noreferrer"
               className="btn btn-primary"
             >
-              Buy on pump.fun ↗
+              Buy $PRISM on pump.fun ↗
             </a>
-            <Link href="/launch" className="btn btn-subtle">
-              Launch a coin
+            <CopyCA ca={snapshot.mint} />
+            <Link href="/how" className="btn btn-subtle">
+              How it works
             </Link>
           </div>
         </div>
@@ -69,7 +71,7 @@ export default function OverviewPage() {
           <PrismCanvas mode="all" graduationPct={snapshot.graduationPct} height={360} />
           <div className="hero-telemetry">
             <div className="tele-cell">
-              <span className="meta-label">Fees refracted</span>
+              <span className="meta-label">Fees split so far</span>
               <strong className={`num${lastPulse ? ' flash-white' : ''}`}>
                 <RollingNumber value={snapshot.fees.grossSol} format={(v) => `${fmtSol(v, 2)} SOL`} />
                 <span className="meta-label" style={{ display: 'inline', marginLeft: 6 }}>
@@ -87,7 +89,7 @@ export default function OverviewPage() {
               </strong>
             </div>
             <div className="tele-cell">
-              <span className="meta-label">Traders reached</span>
+              <span className="meta-label">New holders reached</span>
               <strong
                 className={`num${lastPulse?.ch === 'scatter' ? ' flash-scatter' : ''}`}
                 style={{ color: 'var(--scatter-soft)' }}
@@ -99,7 +101,7 @@ export default function OverviewPage() {
               </strong>
             </div>
             <div className="tele-cell">
-              <span className="meta-label">Graduation</span>
+              <span className="meta-label">Progress to PumpSwap</span>
               <strong
                 className={`num${lastPulse?.ch === 'depth' ? ' flash-depth' : ''}`}
                 style={{ color: 'var(--depth-soft)' }}
@@ -118,14 +120,14 @@ export default function OverviewPage() {
               <FlareIcon size={18} />
               Flare
             </span>
-            <span className="pillar-share num">{snapshot.shares.flare}%</span>
+            <span className="pillar-share num">1/3</span>
           </div>
           <div className="pillar-metric">
             <span className="pillar-big num">
               <RollingNumber value={snapshot.flare.burnedTokens} format={(v) => fmtCompact(v)} />
             </span>
             <span className="pillar-unit">
-              $PRISM burned · {snapshot.flare.burnedPct.toFixed(2)}% of supply
+              $PRISM burned forever · {snapshot.flare.burnedPct.toFixed(2)}% of supply
             </span>
           </div>
           <svg viewBox="0 0 180 28" className="mini-viz" aria-hidden="true">
@@ -142,8 +144,8 @@ export default function OverviewPage() {
             />
           </svg>
           <p className="pillar-desc">
-            <strong className="pillar-lead">Supply only goes down.</strong> Buys $PRISM off the
-            chart and burns it permanently.
+            <strong className="pillar-lead">Supply only goes down.</strong> Buys $PRISM and burns
+            it. Less supply, every day.
           </p>
         </Link>
 
@@ -153,7 +155,7 @@ export default function OverviewPage() {
               <ScatterIcon size={18} />
               Scatter
             </span>
-            <span className="pillar-share num">{snapshot.shares.scatter}%</span>
+            <span className="pillar-share num">1/3</span>
           </div>
           <div className="pillar-metric">
             <span className="pillar-big num">
@@ -162,7 +164,7 @@ export default function OverviewPage() {
                 format={(v) => Math.round(v).toLocaleString('en-US')}
               />
             </span>
-            <span className="pillar-unit">new wallets reached · {retentionPct}% holding</span>
+            <span className="pillar-unit">new holders · {retentionPct}% still holding</span>
           </div>
           <div className="mini-bar-wrap" aria-hidden="true">
             <div className="mini-bar-track">
@@ -170,8 +172,8 @@ export default function OverviewPage() {
             </div>
           </div>
           <p className="pillar-desc">
-            <strong className="pillar-lead">New holders on autopilot.</strong> Drops $PRISM straight
-            into active Solana wallets — no claiming, no bots.
+            <strong className="pillar-lead">New holders on autopilot.</strong> Sends free $PRISM to
+            real Solana traders. Nothing to claim, no bots.
           </p>
         </Link>
 
@@ -181,14 +183,14 @@ export default function OverviewPage() {
               <DepthIcon size={18} />
               Depth
             </span>
-            <span className="pillar-share num">{snapshot.shares.depth}%</span>
+            <span className="pillar-share num">1/3</span>
           </div>
           <div className="pillar-metric">
             <span className="pillar-big num">
               <RollingNumber value={snapshot.depth.fundSol} format={(v) => `${fmtSol(v, 2)} SOL`} />
             </span>
             <span className="pillar-unit">
-              {fmtUsd(depthUsd)} LP reserve · {snapshot.graduationPct.toFixed(1)}% to PumpSwap
+              {fmtUsd(depthUsd)} saved for liquidity · {snapshot.graduationPct.toFixed(1)}% to PumpSwap
             </span>
           </div>
           <div className="mini-bar-wrap" aria-hidden="true">
@@ -197,8 +199,8 @@ export default function OverviewPage() {
             </div>
           </div>
           <p className="pillar-desc">
-            <strong className="pillar-lead">A floor nobody can rug.</strong> Builds a SOL reserve
-            until graduation, then locks PumpSwap LP and burns the keys.
+            <strong className="pillar-lead">Liquidity nobody can pull.</strong> Saved up now, locked
+            forever the moment $PRISM graduates to PumpSwap.
           </p>
         </Link>
       </section>
@@ -217,15 +219,15 @@ export default function OverviewPage() {
             </li>
             <li>
               <span className="num" style={{ color: 'var(--ink-3)' }}>✕</span>
-              <span>1B supply stays flat — zero automated buyback pressure</span>
+              <span>Supply never shrinks, so nothing is buying the chart</span>
             </li>
             <li>
               <span className="num" style={{ color: 'var(--ink-3)' }}>✕</span>
-              <span>Holder growth relies on paid KOLs or manual promos</span>
+              <span>New holders only come from paid KOLs and shilling</span>
             </li>
             <li>
               <span className="num" style={{ color: 'var(--ink-3)' }}>✕</span>
-              <span>No built-in LP reinforcement after graduation</span>
+              <span>Nothing adds to liquidity after graduation</span>
             </li>
           </ul>
         </div>
@@ -239,29 +241,29 @@ export default function OverviewPage() {
             <li>
               <span className="num" style={{ color: 'var(--ok)' }}>✓</span>
               <span>
-                <strong style={{ color: 'var(--ink)' }}>0% dev take</strong> — 100% of net creator
-                fees stay on-chain
+                <strong style={{ color: 'var(--ink)' }}>0% to the dev.</strong> About 5% covers Solana
+                fees and rent; the rest goes to the three below
               </span>
             </li>
             <li>
               <span className="num" style={{ color: 'var(--flare-soft)' }}>✓</span>
               <span>
-                <strong style={{ color: 'var(--ink)' }}>33.33% Flare</strong> buys off the market
-                &amp; permanently SPL-burns supply
+                <strong style={{ color: 'var(--ink)' }}>Flare (1/3)</strong> buys $PRISM and burns
+                it forever
               </span>
             </li>
             <li>
               <span className="num" style={{ color: 'var(--scatter-soft)' }}>✓</span>
               <span>
-                <strong style={{ color: 'var(--ink)' }}>33.34% Scatter</strong> drops starter
-                positions to active Solana traders
+                <strong style={{ color: 'var(--ink)' }}>Scatter (1/3)</strong> gives free $PRISM to
+                active Solana traders
               </span>
             </li>
             <li>
               <span className="num" style={{ color: 'var(--depth-soft)' }}>✓</span>
               <span>
-                <strong style={{ color: 'var(--ink)' }}>33.33% Depth</strong> locks PumpSwap LP
-                &amp; burns LP tokens atomically
+                <strong style={{ color: 'var(--ink)' }}>Depth (1/3)</strong> locks liquidity so it
+                can never be pulled
               </span>
             </li>
           </ul>
@@ -270,19 +272,84 @@ export default function OverviewPage() {
 
       <VolumeSimulator />
 
+      <WalletChecker
+        compact
+        title="Got free $PRISM yet?"
+        intro="Scatter sends $PRISM to active Solana traders every few minutes. Paste your address to see if you’ve had a drop, or if you’re next in line."
+      />
+
       <section className="editorial-section">
         <div className="section-head">
           <div>
-            <h2 className="h2">Live refractions</h2>
+            <h2 className="h2">Happening now</h2>
             <p className="muted" style={{ marginTop: 2 }}>
-              Every burn, wallet drop, and LP reserve update as it settles on Solana.
+              Every burn, holder drop and liquidity top-up, the moment it lands on Solana.
             </p>
           </div>
           <Link href="/transparency" className="text-link">
-            Verify every SOL →
+            Check every SOL →
           </Link>
         </div>
         <LiveFeed events={snapshot.feed} limit={8} />
+      </section>
+
+      <section className="launcher-band" aria-label="Launch your own coin">
+        <div className="launcher-copy">
+          <span className="meta-label">For coin creators</span>
+          <h2 className="h2">Launching a coin? Give it the same engine.</h2>
+          <p className="muted">
+            Launch on pump.fun through PRISM and your coin&apos;s own trading burns its supply,
+            finds it new holders and locks its liquidity. No dev wallet to explain, nothing to
+            run yourself.
+          </p>
+        </div>
+        <ul className="launcher-points">
+          <li>
+            <FlareIcon size={16} /> Burns your supply every day
+          </li>
+          <li>
+            <ScatterIcon size={16} /> Finds you real holders
+          </li>
+          <li>
+            <DepthIcon size={16} /> Locks liquidity nobody can pull
+          </li>
+        </ul>
+        <div className="launcher-actions">
+          <Link href="/launch" className="btn btn-primary">
+            Launch a coin
+          </Link>
+          <Link href="/coins" className="btn btn-subtle">
+            See live coins
+          </Link>
+        </div>
+      </section>
+
+      <section className="closing-cta" aria-label="Buy $PRISM">
+        <h2 className="display-s">Every trade makes $PRISM scarcer.</h2>
+        <p className="lede">
+          Burns, new holders and locked liquidity, around the clock. Get in before the next burn.
+        </p>
+        <div className="hero-actions closing-actions">
+          <a
+            href={`https://pump.fun/coin/${snapshot.mint}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-primary"
+          >
+            Buy $PRISM on pump.fun ↗
+          </a>
+          <CopyCA ca={snapshot.mint} />
+          {SITE.xUrl ? (
+            <a href={SITE.xUrl} target="_blank" rel="noreferrer" className="btn btn-subtle">
+              Follow on X ↗
+            </a>
+          ) : null}
+          {SITE.telegramUrl ? (
+            <a href={SITE.telegramUrl} target="_blank" rel="noreferrer" className="btn btn-subtle">
+              Join Telegram ↗
+            </a>
+          ) : null}
+        </div>
       </section>
     </>
   );

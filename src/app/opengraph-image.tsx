@@ -38,7 +38,7 @@ export default function OpenGraphImage() {
               PRISM
             </span>
           </div>
-          <span style={{ fontSize: 20, color: '#9aa7b8' }}>Solana · Zero Dev Take</span>
+          <span style={{ fontSize: 20, color: '#9aa7b8' }}>Solana · No dev wallet</span>
         </div>
 
         {/* Center Headline */}
@@ -47,8 +47,8 @@ export default function OpenGraphImage() {
             One fee. Refracted three ways.
           </div>
           <div style={{ fontSize: 26, color: '#9aa7b8', maxWidth: 920 }}>
-            Every trade automatically buys &amp; burns supply, drops to active Solana traders, and
-            locks permanent PumpSwap liquidity.
+            Every trade&apos;s fee is split three ways: burn supply, reward new holders, lock
+            liquidity forever.
           </div>
         </div>
 
@@ -66,8 +66,8 @@ export default function OpenGraphImage() {
               border: '1px solid rgba(255, 90, 38, 0.35)',
             }}
           >
-            <span style={{ fontSize: 22, fontWeight: 700, color: '#ff8a63' }}>FLARE · 33.33%</span>
-            <span style={{ fontSize: 18, color: '#eef2f7' }}>Buyback &amp; permanent SPL burn</span>
+            <span style={{ fontSize: 22, fontWeight: 700, color: '#ff8a63' }}>FLARE · 1/3</span>
+            <span style={{ fontSize: 18, color: '#eef2f7' }}>Buys $PRISM and burns it forever</span>
           </div>
           <div
             style={{
@@ -81,8 +81,8 @@ export default function OpenGraphImage() {
               border: '1px solid rgba(92, 225, 255, 0.35)',
             }}
           >
-            <span style={{ fontSize: 22, fontWeight: 700, color: '#9ceeff' }}>SCATTER · 33.34%</span>
-            <span style={{ fontSize: 18, color: '#eef2f7' }}>Drops to active Solana traders</span>
+            <span style={{ fontSize: 22, fontWeight: 700, color: '#9ceeff' }}>SCATTER · 1/3</span>
+            <span style={{ fontSize: 18, color: '#eef2f7' }}>Free $PRISM for new holders</span>
           </div>
           <div
             style={{
@@ -96,8 +96,8 @@ export default function OpenGraphImage() {
               border: '1px solid rgba(59, 107, 255, 0.4)',
             }}
           >
-            <span style={{ fontSize: 22, fontWeight: 700, color: '#789dff' }}>DEPTH · 33.33%</span>
-            <span style={{ fontSize: 18, color: '#eef2f7' }}>Locked &amp; burned PumpSwap LP</span>
+            <span style={{ fontSize: 22, fontWeight: 700, color: '#789dff' }}>DEPTH · 1/3</span>
+            <span style={{ fontSize: 18, color: '#eef2f7' }}>Liquidity nobody can pull</span>
           </div>
         </div>
       </div>

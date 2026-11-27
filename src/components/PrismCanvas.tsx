@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { Channel } from '@/lib/types';
+import { Channel, FeedEvent } from '@/lib/types';
+import { fmtCompact } from '@/lib/format';
 import { useEngine } from '@/lib/engine-context';
 
 interface PrismCanvasProps {
@@ -18,6 +19,19 @@ const CHANNEL_RGB: Record<Channel, [number, number, number]> = {
   scatter: [92, 225, 255],
   depth: [59, 107, 255],
 };
+
+// Short plain-language caption for a fee event, shown on its beam in the hero.
+function captionFor(ev: FeedEvent): string {
+  if (ev.channel === 'flare') return `🔥 Burned ${fmtCompact(ev.tokenAmount)} $PRISM`;
+  if (ev.channel === 'scatter') return `+${ev.wallets ?? 12} new holders`;
+  return `+${ev.solAmount.toFixed(2)} SOL saved for liquidity`;
+}
+
+interface Caption {
+  ch: Channel;
+  text: string;
+  born: number;
+}
 
 interface Packet {
   t: number;
@@ -107,9 +121,15 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
 
   // External event hooks for spawning dramatic effects on click/pulse
   const burstFnRef = useRef<((ch: Channel) => void) | null>(null);
+  const captionsRef = useRef<Caption[]>([]);
 
   useEffect(() => {
-    return subscribePulse((channel) => {
+    return subscribePulse((channel, ev) => {
+      if (ev) {
+        const list = captionsRef.current.filter((c) => c.ch !== channel);
+        list.push({ ch: channel, text: captionFor(ev), born: performance.now() });
+        captionsRef.current = list;
+      }
       pulseRef.current[channel] = 1;
       pulseRef.current.shock = 1;
       burstFnRef.current?.(channel);
@@ -264,7 +284,7 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
       const tilt = ptr.active ? (ptr.smoothY - 0.5) * 58 : Math.sin(t * 0.55 * HERO_SPEED) * 11;
       const shiftX = ptr.active ? (ptr.smoothX - 0.5) * 18 : 0;
 
-      const cx = width * 0.34 + shiftX;
+      const cx = width * (width < 560 ? 0.3 : 0.34) + shiftX;
       const cy = h * 0.52;
       const triSize = Math.min(width * 0.17, h * 0.38, 118);
 
@@ -299,9 +319,9 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
         nm: string;
         label: string;
       }[] = [
-        { ch: 'flare', u: 0.44, du: 0.045, ...{ exitX: rightEdge(0.44).x, exitY: rightEdge(0.44).y }, endY: h * 0.2 + tilt * -0.42, nm: '620nm', label: 'FLARE · 33.33%' },
-        { ch: 'scatter', u: 0.55, du: 0.045, ...{ exitX: rightEdge(0.55).x, exitY: rightEdge(0.55).y }, endY: h * 0.5 + tilt * -0.12, nm: '485nm', label: 'SCATTER · 33.34%' },
-        { ch: 'depth', u: 0.66, du: 0.045, ...{ exitX: rightEdge(0.66).x, exitY: rightEdge(0.66).y }, endY: h * 0.8 + tilt * 0.34, nm: '445nm', label: 'DEPTH · 33.33%' },
+        { ch: 'flare', u: 0.44, du: 0.045, ...{ exitX: rightEdge(0.44).x, exitY: rightEdge(0.44).y }, endY: h * 0.2 + tilt * -0.42, nm: 'BUY + BURN', label: 'FLARE · 1/3' },
+        { ch: 'scatter', u: 0.55, du: 0.045, ...{ exitX: rightEdge(0.55).x, exitY: rightEdge(0.55).y }, endY: h * 0.5 + tilt * -0.12, nm: 'NEW HOLDERS', label: 'SCATTER · 1/3' },
+        { ch: 'depth', u: 0.66, du: 0.045, ...{ exitX: rightEdge(0.66).x, exitY: rightEdge(0.66).y }, endY: h * 0.8 + tilt * 0.34, nm: 'LOCKED LIQUIDITY', label: 'DEPTH · 1/3' },
       ];
 
       // Right-side chamber atmospheric glows
@@ -402,15 +422,41 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
         ctx.lineWidth = 2 + p * 2.2;
         ctx.stroke();
 
-        // Channel optical label & wavelength on right edge
-        const ly = Math.max(24, Math.min(h - 18, endY - 19));
+        // Channel label & what it does, on the right edge (kept clear of the hint line)
+        const ly = Math.max(24, Math.min(h - 62, endY - 19));
         ctx.font = '600 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'right';
         ctx.fillStyle = `rgba(${r},${g},${b},${0.86 + p * 0.14})`;
         ctx.fillText(label, width - 18, ly);
         ctx.font = '500 9.5px "JetBrains Mono", monospace';
-        ctx.fillStyle = 'rgba(154,167,184,0.48)';
-        ctx.fillText(`λ ${nm}`, width - 18, ly + 13);
+        ctx.fillStyle = 'rgba(190,202,218,0.72)';
+        ctx.fillText(nm, width - 18, ly + 13);
+
+        // Caption for the latest event on this beam: fades in, holds, fades out
+        const cap = captionsRef.current.find((c) => c.ch === ch);
+        if (cap) {
+          const age = (performance.now() - cap.born) / 1000;
+          const life = 4.2;
+          if (age > life) {
+            captionsRef.current = captionsRef.current.filter((c) => c !== cap);
+          } else {
+            const a = Math.min(1, age / 0.35) * Math.min(1, (life - age) / 0.8);
+            const rise = (1 - Math.min(1, age / 0.5)) * 6;
+            ctx.font = '600 12.5px "Space Grotesk", system-ui, sans-serif';
+            const tw = ctx.measureText(cap.text).width;
+            const bx = width - 18 - tw - 10;
+            const by = ly + 22 + rise;
+            ctx.fillStyle = `rgba(6, 8, 13, ${0.72 * a})`;
+            ctx.strokeStyle = `rgba(${r},${g},${b},${0.55 * a})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw + 20, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = `rgba(238, 242, 247, ${a})`;
+            ctx.fillText(cap.text, width - 18, by + 15);
+          }
+        }
       });
 
       // Travelling photon packets starting from exact glass exit point
@@ -522,8 +568,12 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
       // Left-side subtle incoming label
       ctx.font = '500 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(238,242,247,0.45)';
-      ctx.fillText('CREATOR FEE IN (100%)', 16, Math.max(22, Math.min(h - 32, inY - 12)));
+      ctx.fillStyle = 'rgba(238,242,247,0.5)';
+      if (width < 560) {
+        ctx.fillText('TRADING FEES IN', 14, 22);
+      } else {
+        ctx.fillText('TRADING FEES IN (100%)', 16, Math.max(22, Math.min(h - 40, inY - 12)));
+      }
     };
 
     const drawFlareMode = (t: number) => {
@@ -779,8 +829,10 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
     const drawDepthMode = (t: number) => {
       const ptr = pointerRef.current;
       const p = pulseRef.current.depth;
-      const levelRatio = Math.max(0.22, Math.min(0.86, graduationPct / 100));
-      const surfaceY = h * (1 - levelRatio);
+      const levelRatio = Math.max(0.22, Math.min(1, graduationPct / 100));
+      // 100% sits 30px below the top so its label is never clipped
+      const levelY = (pct: number) => 30 + (h - 30) * (1 - pct / 100);
+      const surfaceY = levelY(levelRatio * 100);
       const wakeX = ptr.smoothX * width;
       const amp = 5.5 + (p + waveEnergy) * 9;
 
@@ -879,21 +931,38 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
         }
       }
 
-      // Precision optical graduation ruler ticks on right edge
-      ctx.font = '600 10px "JetBrains Mono", monospace';
+      // Graduation scale on the right edge
+      ctx.font = '600 11px "JetBrains Mono", monospace';
       ctx.textAlign = 'right';
       for (let k = 1; k <= 4; k++) {
         const pct = k * 25;
-        const ty = h * (1 - pct / 100);
-        ctx.strokeStyle = k === 4 ? 'rgba(92, 225, 255, 0.45)' : 'rgba(255,255,255,0.16)';
+        const ty = levelY(pct);
+        ctx.strokeStyle = k === 4 ? 'rgba(92, 225, 255, 0.7)' : 'rgba(255,255,255,0.32)';
         ctx.lineWidth = 1;
+        ctx.setLineDash(k === 4 ? [4, 4] : []);
         ctx.beginPath();
-        ctx.moveTo(width - 22, ty);
+        ctx.moveTo(k === 4 ? 0 : width - 22, ty);
         ctx.lineTo(width - 6, ty);
         ctx.stroke();
-        ctx.fillStyle = k === 4 ? 'rgba(156, 238, 255, 0.78)' : 'rgba(170,195,225,0.48)';
-        ctx.fillText(k === 4 ? '100% LP LOCK' : `${pct}%`, width - 28, ty + 3);
+        ctx.setLineDash([]);
+        ctx.fillStyle = k === 4 ? 'rgba(156, 238, 255, 0.95)' : 'rgba(205,220,240,0.8)';
+        ctx.fillText(k === 4 ? '100% · LIQUIDITY LOCKS' : `${pct}%`, width - 28, ty - 6 + (k === 4 ? 0 : 9));
       }
+
+      // Current water level marker
+      const levelText = `${graduationPct.toFixed(1)}% TO GRADUATION`;
+      ctx.font = '700 11.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      const lw = ctx.measureText(levelText).width;
+      const ly = Math.max(40, surfaceY - 34);
+      ctx.fillStyle = 'rgba(6, 8, 13, 0.78)';
+      ctx.strokeStyle = 'rgba(156, 238, 255, 0.6)';
+      ctx.beginPath();
+      ctx.roundRect(14, ly, lw + 20, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#EAF8FF';
+      ctx.fillText(levelText, 24, ly + 15);
 
       waveEnergy *= 0.96;
     };
@@ -958,12 +1027,20 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
 
   const hintText =
     mode === 'all'
-      ? 'Move cursor to bend incidence angle · Click to refract a live SOL fee'
+      ? 'Move your mouse to bend the light · Click to send a fee through'
       : mode === 'flare'
-        ? 'Move cursor to pull thermal updraft · Click to trigger an SPL burn burst'
+        ? 'Move your mouse to steer the fire · Click to set off a burn'
         : mode === 'scatter'
-          ? 'Sweep cursor to scan trader nodes · Click to fire a Scatter photon wave'
-          : 'Move cursor to ripple the fluid meniscus · Click to drop a SOL LP deposit';
+          ? 'Move your mouse to sweep the traders · Click to send a drop'
+          : 'Move your mouse to make waves · Click to add SOL to the pool';
+  const hintShort =
+    mode === 'all'
+      ? 'Tap to send a fee through'
+      : mode === 'flare'
+        ? 'Tap to set off a burn'
+        : mode === 'scatter'
+          ? 'Tap to send a drop'
+          : 'Tap to add SOL to the pool';
 
   return (
     <div className="prism-stage">
@@ -974,10 +1051,11 @@ export function PrismCanvas({ mode, graduationPct = 74.6, height = 380 }: PrismC
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         onClick={handleClick}
-        aria-label="Interactive PRISM optical refraction visualization"
+        aria-label="Animation of trading fees being split three ways"
       />
       <div className="stage-hint">
-        <span>{hintText}</span>
+        <span className="hint-long">{hintText}</span>
+        <span className="hint-short">{hintShort}</span>
       </div>
     </div>
   );
